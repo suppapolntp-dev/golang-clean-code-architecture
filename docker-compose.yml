@@ -1,19 +1,38 @@
-version: '3.1'
-
 services:
-
   db:
-    image: postgres:15
+    image: postgres:16-alpine
     environment:
-      POSTGRES_PASSWORD: golang-first-api
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: khaojai_db
     ports:
       - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  mongodb:
-    image: mongo:6.0.8
+  backend:
+    build: ./backend
     ports:
-      - "27017:27017"
+      - "8000:8000"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: golang-first-api
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/khaojai_db
+      APP_ENV: production
+      CORS_ORIGINS: '["http://localhost:4200","http://localhost"]'
+    depends_on:
+      db:
+        condition: service_healthy
 
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
