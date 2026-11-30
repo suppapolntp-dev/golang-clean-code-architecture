@@ -1,122 +1,71 @@
-## Golang Clean Code Architecture Template
+# Khaojai Clean Architecture — FastAPI & Angular
 
-Go (Golang) Clean Architecture based on Reading Uncle Bob's Clean Architecture. This code using GoFiber, GORM and User registerm authentication feature.
+โปรเจกต์พอร์ตระบบ **Clean Architecture** จาก Go (GoFiber + GORM) มาเป็น **Python (FastAPI + Async SQLAlchemy 2.0 + PostgreSQL)** พร้อมหน้าเว็บ **Angular 19 Standalone** ที่ออกแบบตามธีม Khaojai IT และรวบรวมคำอธิบายโครงสร้างโค้ดไว้ในหน้า `/presentation/1` ถึง `/presentation/5`
 
-## Installation
-1. Replace "github.com/max38/golang-clean-code-architecture" with "your module name"
-2. Copy or Change "env.template" file name to ".env" or ".env.dev"
-3. Check on code for loading config in these files
-```
-src/infrastructure/database/postgres/migration/main.go
-src/infrastructure/gofiber/main.go
-```
+---
 
-4. Run Postgresql
-5. Migrate RDBMS
-6. Start web project
-
-
-### run postgresql on docker
-```bash
-docker run -p 5432:5432 --name postgres-golang-first-api -e POSTGRES_PASSWORD=golang-first-api -d postgres:15
-```
-or docker compose
-```bash
-docker-compose up
-```
-
-### Migrate RDBMS
-```bash
-go run src/infrastructure/database/postgres/migration/main.go
-```
-
-### start web project (Production)
+## 1. วิธีติดตั้งและรันด้วย Docker (แนะนำ)
 
 ```bash
-go run src/infrastructure/gofiber/main.go
+docker compose up -d --build
 ```
 
+เมื่อรันเสร็จแล้ว สามารถเข้าใช้งานได้ที่:
+- **Frontend Web & Presentation:** `http://localhost:4200`
+- **FastAPI Swagger Docs:** `http://localhost:8000/docs`
+- **PostgreSQL:** `localhost:5433` (`user: postgres`, `password: postgres`, `db: khaojai_db`)
 
-# Template for every projdct
-## Project Structure
-```
-src
- |-config
- |-domain
-    |-entities
-    |-models
-    |-repositories
- |-infrastructure
-    |-aws_lambda
-    |-database
-    |-gofiber
- |-interface
-    |-handlers
-       |-gofiber
-    |-repositories
-       |-postgres
- |-shared
- |-usecases
-```
+### บัญชีทดสอบ (Demo Account)
+หลังเข้า `http://localhost:4200/login` สามารถสมัครสมาชิกใหม่ หรือใช้บัญชี Seed เริ่มต้นของระบบได้ทันที:
+- **Email:** `demo@khaojai.ai`
+- **Password:** `password123`
 
-## Install lib
+เมื่อเข้าสู่ระบบสำเร็จ ระบบจะพาไปยังหน้า **`/presentation/1`** เพื่อดูคำอธิบายสถาปัตยกรรมโค้ดทั้ง 5 หน้า
 
-### REST API Lib
+---
+
+## 2. วิธีรันแบบ Local Development (ไม่ใช้ Docker)
+
+### Backend (FastAPI)
 ```bash
-go get github.com/gofiber/fiber/v2
+cd backend
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS / Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn src.infrastructure.main:app --reload --port 8000
 ```
 
-### Generate Swagger Document
-1. Install follow this https://github.com/gofiber/swagger
-2. Go to ChatGPT and prompt with
-```
-Please generate Declarative Comments Format for Swagger Doc follow this gofiber code.
-"""<Handler Code>"""
-```
-
-3. update Declarative Comments from ChatGPT to Handler
-
-4. Generate swagger.json
+### Unit Tests (Pytest — ไม่ต้องต่อ Database)
 ```bash
-swag init -g src/infrastructure/gofiber/main.go -o src/infrastructure/gofiber/docs/
+cd backend
+pytest
 ```
 
-5. Go to localhost:3000/swagger/
-
-
-### Configuration Lib
+### Frontend (Angular 19)
 ```bash
-go get github.com/knadh/koanf/v2
-go get github.com/knadh/koanf/providers/file
-go get github.com/knadh/koanf/providers/env
-go get github.com/knadh/koanf/parsers/dotenv
+cd frontend
+npm install
+npm start
 ```
+เปิดเบราว์เซอร์ไปที่ `http://localhost:4200` (Angular Dev Server จะส่ง `/api/*` ไปที่ `http://localhost:8000` ผ่าน `src/proxy.conf.json` อัตโนมัติ)
 
-### GORM
-```bash
-go get -u gorm.io/gorm
-go get -u gorm.io/driver/postgresql
+---
+
+## 3. โครงสร้างโปรเจกต์โดยย่อ
+
+```text
+├── backend/
+│   ├── src/
+│   │   ├── config/            # App settings & environment variables
+│   │   ├── domain/            # Entities & Repository Interfaces (ABCs)
+│   │   ├── usecases/          # Application Business Rules & Security Interfaces
+│   │   ├── interface/         # FastAPI Routers, DI Dependencies, Postgres Repository
+│   │   └── infrastructure/    # DB Connection, ORM Models, Bcrypt, JWT, FastAPI App
+│   └── tests/                 # Unit tests ด้วย InMemoryUserRepository (pytest)
+├── frontend/
+│   ├── src/app/core/          # AuthService (Signals), Guards, Bearer Interceptor
+│   ├── src/app/features/auth/ # หน้า Login & Register
+│   └── src/app/features/presentation/ # สไลด์อธิบายโครงสร้างโค้ด 5 หน้า (/presentation/1..5)
+└── docker-compose.yml
 ```
-
-### MongoDB
-if use mongodb
-```bash
-go get go.mongodb.org/mongo-driver
-go get go.mongodb.org/mongo-driver/mongo
-```
-
-
-## For Development
-
-### Install Gofiber cli
-follow this https://github.com/gofiber/cli
-
-### start web project (Development)
-
-```bash
-fiber dev -t ./src/infrastructure/gofiber/main.go
-```
-
-### Add More Model
-1. Define in src/domain/models/xxxx.go
-2. Add Model at src/config/crudModels.go

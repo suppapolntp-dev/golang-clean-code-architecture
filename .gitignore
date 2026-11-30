@@ -22,3 +22,8 @@ frontend/.angular/
 .idea/
 .DS_Store
 Thumbs.db
+
+
+# Local planning & rules
+plan/
+.agent/

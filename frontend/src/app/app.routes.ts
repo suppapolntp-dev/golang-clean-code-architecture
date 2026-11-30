@@ -1,16 +1,43 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
-import { PresentationComponent } from './features/presentation/presentation.component';
-import { LoginComponent } from './features/auth/login.component';
-import { RegisterComponent } from './features/auth/register.component';
-import { ProfileComponent } from './features/profile/profile.component';
+import { authGuard, guestGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'presentation/1', pathMatch: 'full' },
-  { path: 'presentation', redirectTo: 'presentation/1', pathMatch: 'full' },
-  { path: 'presentation/:slide', component: PresentationComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
-  { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
-  { path: '**', redirectTo: 'presentation/1' },
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'login',
+  },
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/login/login.component').then(
+        (m) => m.LoginComponent,
+      ),
+  },
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/register/register.component').then(
+        (m) => m.RegisterComponent,
+      ),
+  },
+  {
+    path: 'presentation',
+    pathMatch: 'full',
+    redirectTo: 'presentation/1',
+  },
+  {
+    path: 'presentation/:page',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/presentation/pages/presentation/presentation.component').then(
+        (m) => m.PresentationComponent,
+      ),
+  },
+  {
+    path: '**',
+    redirectTo: 'login',
+  },
 ];

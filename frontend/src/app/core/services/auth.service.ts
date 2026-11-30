@@ -1,107 +1,116 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import {
+  ApiResponse,
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  UserEntity,
+} from '../models/auth.model';
 
-export interface UserEntity {
-  id: number;
-  email: string;
-  first_name: string;
-  last_name: string;
-  created_at?: string;
-}
+const ACCESS_TOKEN_KEY = 'khaojai_access_token';
+const REFRESH_TOKEN_KEY = 'khaojai_refresh_token';
+const USER_KEY = 'khaojai_user';
 
-export interface TokenEntity {
-  access_token: string;
-  refresh_token: string;
-}
-
-export interface ApiResponse<T> {
-  status: string;
-  data: T;
-}
-
-export interface LoginData {
-  user: UserEntity;
-  token: TokenEntity;
-}
-
-export interface MonitorData {
-  name: string;
-  version: string;
-  status: string;
-}
-
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root',
+})
 export class AuthService {
-  private readonly apiUrl = 'http://localhost:8000/api/v1';
-  private readonly ACCESS_KEY = 'khaojai_access_token';
-  private readonly REFRESH_KEY = 'khaojai_refresh_token';
-  private readonly USER_KEY = 'khaojai_user';
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly apiBase = '/api/v1';
 
-  currentUser = signal<UserEntity | null>(this.loadStoredUser());
-  isAuthenticated = computed(() => !!this.getAccessToken());
+  private readonly accessTokenSignal = signal<string | null>(
+    this.readStorage(ACCESS_TOKEN_KEY),
+  );
+  private readonly currentUserSignal = signal<UserEntity | null>(
+    this.readStoredUser(),
+  );
 
-  constructor(private http: HttpClient, private router: Router) {}
+  readonly currentUser = this.currentUserSignal.asReadonly();
+  readonly isAuthenticated = computed(() => Boolean(this.accessTokenSignal()));
 
-  private loadStoredUser(): UserEntity | null {
-    const raw = localStorage.getItem(this.USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+  login(payload: LoginRequest): Observable<ApiResponse<LoginResponse>> {
+    return this.http
+      .post<ApiResponse<LoginResponse>>(`${this.apiBase}/login`, payload)
+      .pipe(
+        tap((response) => {
+          if (response.data) {
+            this.persistSession(response.data);
+          }
+        }),
+      );
   }
 
-  getAccessToken(): string | null {
-    return localStorage.getItem(this.ACCESS_KEY);
-  }
-
-  healthCheck(): Observable<ApiResponse<MonitorData>> {
-    return this.http.get<ApiResponse<MonitorData>>(`${this.apiUrl}/`);
-  }
-
-  register(payload: {
-    email: string;
-    password: string;
-    first_name: string;
-    last_name: string;
-  }): Observable<ApiResponse<UserEntity>> {
-    return this.http.post<ApiResponse<UserEntity>>(`${this.apiUrl}/register`, payload);
-  }
-
-  login(payload: { email: string; password: string }): Observable<ApiResponse<LoginData>> {
-    return this.http.post<ApiResponse<LoginData>>(`${this.apiUrl}/login`, payload).pipe(
-      tap((res) => {
-        if (res.data?.token) {
-          localStorage.setItem(this.ACCESS_KEY, res.data.token.access_token);
-          localStorage.setItem(this.REFRESH_KEY, res.data.token.refresh_token);
-          localStorage.setItem(this.USER_KEY, JSON.stringify(res.data.user));
-          this.currentUser.set(res.data.user);
-        }
-      })
+  register(payload: RegisterRequest): Observable<ApiResponse<UserEntity>> {
+    return this.http.post<ApiResponse<UserEntity>>(
+      `${this.apiBase}/register`,
+      payload,
     );
   }
 
   getProfile(): Observable<ApiResponse<UserEntity>> {
-    return this.http.get<ApiResponse<UserEntity>>(`${this.apiUrl}/profile`).pipe(
-      tap((res) => {
-        if (res.data) {
-          localStorage.setItem(this.USER_KEY, JSON.stringify(res.data));
-          this.currentUser.set(res.data);
+    return this.http.get<ApiResponse<UserEntity>>(`${this.apiBase}/profile`).pipe(
+      tap((response) => {
+        if (response.data) {
+          this.currentUserSignal.set(response.data);
+          localStorage.setItem(USER_KEY, JSON.stringify(response.data));
         }
-      })
+      }),
     );
   }
 
   logout(): void {
-    this.http.post(`${this.apiUrl}/logout`, {}).subscribe({
-      complete: () => this.clearSession(),
-      error: () => this.clearSession(),
-    });
+    const token = this.accessTokenSignal();
+    if (token) {
+      this.http.post(`${this.apiBase}/logout`, {}).subscribe({
+        error: () => {
+          // Clear client session even if token is already expired.
+        },
+      });
+    }
+    this.clearSession();
+    void this.router.navigate(['/login']);
+  }
+
+  getAccessToken(): string | null {
+    return this.accessTokenSignal();
+  }
+
+  private persistSession(data: LoginResponse): void {
+    localStorage.setItem(ACCESS_TOKEN_KEY, data.token.access_token);
+    localStorage.setItem(REFRESH_TOKEN_KEY, data.token.refresh_token);
+    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    this.accessTokenSignal.set(data.token.access_token);
+    this.currentUserSignal.set(data.user);
   }
 
   private clearSession(): void {
-    localStorage.removeItem(this.ACCESS_KEY);
-    localStorage.removeItem(this.REFRESH_KEY);
-    localStorage.removeItem(this.USER_KEY);
-    this.currentUser.set(null);
-    this.router.navigate(['/login']);
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    this.accessTokenSignal.set(null);
+    this.currentUserSignal.set(null);
+  }
+
+  private readStorage(key: string): string | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+    return localStorage.getItem(key);
+  }
+
+  private readStoredUser(): UserEntity | null {
+    const raw = this.readStorage(USER_KEY);
+    if (!raw) {
+      return null;
+    }
+    try {
+      return JSON.parse(raw) as UserEntity;
+    } catch {
+      return null;
+    }
   }
 }

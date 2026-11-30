@@ -1,0 +1,129 @@
+<div class="presentation-shell">
+  <!-- Top Navbar: Page Indicator + Current Topic + Controls -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <div class="nav-brand">
+        <span class="nav-brand__dot" aria-hidden="true"></span>
+        <span class="nav-brand__name">Khaojai IT</span>
+      </div>
+
+      <span class="nav-divider" aria-hidden="true"></span>
+
+      <div class="nav-status">
+        <span class="nav-page-pill">Page {{ currentSlide().page }} / {{ slides.length }}</span>
+        <span class="nav-topic">หัวข้อ: {{ currentSlide().topic }}</span>
+      </div>
+    </div>
+
+    <nav class="nav-right" aria-label="Presentation pages">
+      <div class="page-tabs">
+        @for (item of slides; track item.page) {
+          <a
+            [routerLink]="['/presentation', item.page]"
+            class="page-tab"
+            [class.page-tab--active]="item.page === currentSlide().page"
+            [attr.aria-current]="item.page === currentSlide().page ? 'page' : null"
+            (click)="closeTooltip()"
+          >
+            {{ item.page }}
+          </a>
+        }
+      </div>
+
+      @if (authService.currentUser(); as user) {
+        <span class="nav-user">{{ user.first_name }} {{ user.last_name }}</span>
+      }
+
+      <button type="button" class="logout-btn" (click)="logout()">ออกจากระบบ</button>
+    </nav>
+  </header>
+
+  <!-- Main Content: Split-Card Grid Block (Login Style) -->
+  <main class="presentation-stage">
+    <div class="presentation-card">
+      <!-- Left Grid Block: Khaojai IT Hero Slide -->
+      <section class="hero-block" aria-label="Slide overview">
+        <div class="hero-bg" aria-hidden="true">
+          <div class="hero-chevron"></div>
+          <div class="hero-violet-strip"></div>
+        </div>
+
+        <div class="hero-content">
+          <div class="brand-pill">
+            <span class="brand-pill__badge">Page {{ currentSlide().page }}</span>
+            <span class="brand-pill__label">{{ currentSlide().topic }}</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="hero-title__dark">{{ currentSlide().titleDark }}</span>
+            <span class="hero-title__violet">{{ currentSlide().titleViolet }}</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            {{ currentSlide().summary }}
+          </p>
+        </div>
+      </section>
+
+      <!-- Right Grid Block: Structured 2x2 Content Grid -->
+      <section class="content-block" aria-label="Slide details">
+        <div class="content-header">
+          <span class="content-kicker">รายละเอียดหัวข้อ (ชี้หรือกดที่ ? เพื่อดูโค้ดเชิงลึก)</span>
+          <h2 class="content-title">{{ currentSlide().topic }}</h2>
+        </div>
+
+        <div class="detail-grid">
+          @for (item of currentSlide().highlights; track item.tag) {
+            <article class="detail-card">
+              <div class="detail-card__top">
+                <span class="detail-card__tag">{{ item.tag }}</span>
+
+                <div class="tooltip-wrap" [class.tooltip-wrap--open]="activeTooltipTag() === item.tag">
+                  <button
+                    type="button"
+                    class="tooltip-btn"
+                    (click)="toggleTooltip(item.tag)"
+                    [attr.aria-expanded]="activeTooltipTag() === item.tag"
+                    [attr.aria-label]="'ดูรายละเอียดเพิ่มเติมของ ' + item.title"
+                  >
+                    ?
+                  </button>
+
+                  <div class="tooltip-popover" role="tooltip">
+                    <span class="tooltip-popover__path">{{ item.filePath }}</span>
+                    <p class="tooltip-popover__text">{{ item.fullDetail }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="detail-card__title">{{ item.title }}</h3>
+              <p class="detail-card__text">{{ item.detail }}</p>
+            </article>
+          }
+        </div>
+
+        <footer class="slide-footer">
+          <button
+            type="button"
+            class="nav-btn nav-btn--secondary"
+            [disabled]="!hasPrev()"
+            (click)="goToPage(currentSlide().page - 1)"
+          >
+            ก่อนหน้า
+          </button>
+
+          <span class="slide-counter">หน้า {{ currentSlide().page }} จาก {{ slides.length }}</span>
+
+          <button
+            type="button"
+            class="nav-btn nav-btn--primary"
+            [disabled]="!hasNext()"
+            (click)="goToPage(currentSlide().page + 1)"
+          >
+            ถัดไป
+          </button>
+        </footer>
+      </section>
+    </div>
+  </main>
+</div>
