@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 
@@ -240,13 +250,136 @@ const SLIDES: PresentationSlide[] = [
   styleUrl: './presentation.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PresentationComponent {
+export class PresentationComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly page = input<string>('1');
   readonly slides = SLIDES;
   readonly activeTooltipTag = signal<string | null>(null);
+
+  // Live Telemetry HUD
+  readonly health = signal<{
+    status: string;
+    database: string;
+    db_latency_ms: number | null;
+  } | null>(null);
+  readonly jwtRemaining = signal<string>('—');
+
+  // Live Flow Simulator
+  readonly selectedEndpoint = signal<'/api/v1/profile' | '/api/v1/'>('/api/v1/profile');
+  readonly isTracing = signal<boolean>(false);
+  readonly activeTraceTag = signal<string | null>(null);
+  readonly traceResult = signal<{
+    ok: boolean;
+    status: number;
+    endpoint: string;
+    serverMs: string | null;
+    totalMs: number;
+    payload: string;
+  } | null>(null);
+
+  private readonly layerTraceOrder = [
+    '03 · interface/',
+    '02 · usecases/',
+    '01 · domain/',
+    '04 · infrastructure/',
+  ];
+
+  ngOnInit(): void {
+    this.checkHealth();
+    this.updateJwtCountdown();
+    const timer = setInterval(() => this.updateJwtCountdown(), 1000);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
+  }
+
+  checkHealth(): void {
+    this.http
+      .get<{ data: { status: string; database: string; db_latency_ms: number | null } }>('/api/v1/')
+      .subscribe({
+        next: (res) => this.health.set(res.data),
+        error: () =>
+          this.health.set({ status: 'offline', database: 'disconnected', db_latency_ms: null }),
+      });
+  }
+
+  selectEndpoint(endpoint: '/api/v1/profile' | '/api/v1/'): void {
+    this.selectedEndpoint.set(endpoint);
+  }
+
+  runLiveTrace(): void {
+    if (this.isTracing()) return;
+    const endpoint = this.selectedEndpoint();
+    this.isTracing.set(true);
+    this.traceResult.set(null);
+
+    const start = performance.now();
+    this.animateLayerSequence();
+
+    this.http
+      .get<unknown>(endpoint, { observe: 'response' })
+      .subscribe({
+        next: (res: HttpResponse<unknown>) => {
+          const totalMs = Math.round((performance.now() - start) * 10) / 10;
+          const serverMs = res.headers.get('X-Response-Time-Ms');
+          this.traceResult.set({
+            ok: true,
+            status: res.status,
+            endpoint,
+            serverMs,
+            totalMs,
+            payload: JSON.stringify(res.body, null, 2),
+          });
+          this.isTracing.set(false);
+        },
+        error: (err) => {
+          const totalMs = Math.round((performance.now() - start) * 10) / 10;
+          this.traceResult.set({
+            ok: false,
+            status: err.status ?? 0,
+            endpoint,
+            serverMs: null,
+            totalMs,
+            payload: JSON.stringify(err.error ?? { message: 'Request failed' }, null, 2),
+          });
+          this.isTracing.set(false);
+        },
+      });
+  }
+
+  private animateLayerSequence(): void {
+    this.layerTraceOrder.forEach((tag, idx) => {
+      setTimeout(() => this.activeTraceTag.set(tag), idx * 140);
+    });
+    setTimeout(() => this.activeTraceTag.set(null), this.layerTraceOrder.length * 140 + 450);
+  }
+
+  private updateJwtCountdown(): void {
+    const token = localStorage.getItem('khaojai_access_token');
+    if (!token) {
+      this.jwtRemaining.set('No token');
+      return;
+    }
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1])) as { exp?: number };
+      if (!payload.exp) {
+        this.jwtRemaining.set('Active');
+        return;
+      }
+      const diffSec = Math.floor(payload.exp - Date.now() / 1000);
+      if (diffSec <= 0) {
+        this.jwtRemaining.set('Expired');
+        return;
+      }
+      const mins = Math.floor(diffSec / 60);
+      const secs = diffSec % 60;
+      this.jwtRemaining.set(`${mins}m ${secs.toString().padStart(2, '0')}s`);
+    } catch {
+      this.jwtRemaining.set('Active');
+    }
+  }
 
   readonly currentPageNumber = computed(() => {
     const parsed = Number(this.page());
