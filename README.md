@@ -2,6 +2,15 @@
 
 โปรเจกต์พอร์ตระบบ **Clean Architecture** จาก Go (GoFiber + GORM) มาเป็น **Python (FastAPI + Async SQLAlchemy 2.0 + PostgreSQL)** พร้อมหน้าเว็บ **Angular 19 Standalone** ที่ออกแบบตามธีม Khaojai IT และรวบรวมคำอธิบายโครงสร้างโค้ดไว้ในหน้า `/presentation/1` ถึง `/presentation/5`
 
+> **หมายเหตุ:** โค้ด Go ต้นฉบับถูกเก็บไว้ใน branch [`go-original`](../../tree/go-original) ส่วน branch `main` เป็นเวอร์ชัน **FastAPI + Angular** เต็มรูปแบบ
+
+---
+
+## Live Preview (GitHub Pages)
+
+- **Frontend Demo:** https://suppapolntp-dev.github.io/golang-clean-code-architecture/
+  *(โฮสต์เฉพาะ Static Frontend — หากต้องการใช้งาน Login / Register / Live API Check ครบระบบ ให้รันผ่าน Docker ด้านล่าง)*
+
 ---
 
 ## 1. วิธีติดตั้งและรันด้วย Docker (แนะนำ)
@@ -36,7 +45,7 @@ pip install -r requirements.txt
 uvicorn src.infrastructure.main:app --reload --port 8000
 ```
 
-### Unit Tests (Pytest — ไม่ต้องต่อ Database)
+### Unit & Architecture Tests (Pytest — ไม่ต้องต่อ Database)
 ```bash
 cd backend
 pytest
@@ -52,7 +61,7 @@ npm start
 
 ---
 
-## 3. โครงสร้างโปรเจกต์โดยย่อ
+## 3. โครงสร้างโปรเจกต์
 
 ```text
 ├── backend/
@@ -62,7 +71,7 @@ npm start
 │   │   ├── usecases/          # Application Business Rules & Security Interfaces
 │   │   ├── interface/         # FastAPI Routers, DI Dependencies, Postgres Repository
 │   │   └── infrastructure/    # DB Connection, ORM Models, Bcrypt, JWT, FastAPI App
-│   └── tests/                 # Unit tests ด้วย InMemoryUserRepository (pytest)
+│   └── tests/                 # Unit tests (InMemoryUserRepository) & Architecture boundary tests
 ├── frontend/
 │   ├── src/app/core/          # AuthService (Signals), Guards, Bearer Interceptor
 │   ├── src/app/features/auth/ # หน้า Login & Register

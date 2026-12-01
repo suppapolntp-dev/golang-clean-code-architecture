@@ -2,6 +2,12 @@
 
 <!-- LOG_ENTRIES_START -->
 
+## [2026-12-01 06:58] ลบโฟลเดอร์ `src/` เก่าและอัปเดต `README.md`
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| ลบ `src/` (Go ต้นฉบับ) ออกจาก `main` และอัปเดต `README.md` ให้อ่านเข้าใจง่ายขึ้น | 1. ลบโฟลเดอร์ `src/` ที่ Root ทั้งหมด<br>2. อัปเดต [README.md](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/README.md) เพิ่มลิงก์ GitHub Pages, หมายเหตุ branch `go-original` และวิธีรันล่าสุด<br>3. Commit และ push ขึ้น `origin main` | ไม่มี | โค้ด Go ต้นฉบับถูกเก็บไว้ใน branch `go-original` แล้ว การลบ `src/` ออกจาก `main` ช่วยลดความสับสนและทำให้โครงสร้าง repo เหลือเฉพาะ FastAPI + Angular | `git push origin main` ผ่านเรียบร้อย |
+
 ## [2026-12-01 06:54] ตั้งค่า Deploy Frontend ขึ้น GitHub Pages และ Push โค้ด
 
 | คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
