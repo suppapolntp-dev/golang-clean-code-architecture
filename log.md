@@ -2,6 +2,12 @@
 
 <!-- LOG_ENTRIES_START -->
 
+## [2026-12-01 16:59] Deploy Backend บน Render สำเร็จ และย้าย Frontend GitHub Pages ไปชี้ Render 24 ชม.
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| Deploy Backend บน Render และต่อเข้า GitHub Pages | 1. สร้าง `khaojai-clean-arch-api` (Docker Free) เชื่อม `khaojai-db` (PostgreSQL Free) บน Render -> Live ที่ `https://khaojai-clean-arch-api.onrender.com`<br>2. อัปเดต [app.config.token.ts](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/core/config/app.config.token.ts) ชี้ไปที่ Render URL แทน Tunnel<br>3. Build Angular และ push ขึ้น `main` กับ `gh-pages` | บน Render (`khaojai-db` + `khaojai-clean-arch-api`) | ออนไลน์ตลอด 24 ชม. แม้ปิดเครื่องผู้ใช้ (Render Free Tier จะ sleep หลังไม่มีการใช้งาน 15 นาที รอบแรกรอปลุก ~30–50 วิ) | `GET /api/v1/` (`database: connected`, `2.07ms`) และ `POST /api/v1/login` (`demo@khaojai.ai`) คืน `200 OK`; `ng build` + `git push` `main` และ `gh-pages` ผ่าน |
+
 ## [2026-12-01 07:32] Commit และ Push README.md ขึ้น branch main
 
 | คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |

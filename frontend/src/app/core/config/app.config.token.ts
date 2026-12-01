@@ -5,7 +5,7 @@ export interface AppConfig {
 }
 
 const GITHUB_PAGES_HOST = 'suppapolntp-dev.github.io';
-const REMOTE_BACKEND_URL = 'https://qld-ping-bold-decorating.trycloudflare.com';
+const REMOTE_BACKEND_URL = 'https://khaojai-clean-arch-api.onrender.com';
 
 export function resolveDefaultApiBaseUrl(): string {
   if (typeof window !== 'undefined' && window.location.hostname === GITHUB_PAGES_HOST) {
