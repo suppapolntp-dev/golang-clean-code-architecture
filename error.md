@@ -2,6 +2,15 @@
 
 <!-- ERROR_ENTRIES_START -->
 
+## [2026-12-01 07:33] Render Blueprint ปฏิเสธ `databases[0].user: postgres`
+
+- **จุดที่เกิด (Location):** `render.yaml` (`databases[0].user`) บน Render Blueprint validation
+- **อาการ / ข้อความ Error:**
+  > `A Blueprint file was found, but there was an issue.` — `databases[0].user not a valid DB user name`
+- **วิเคราะห์สาเหตุ (Root Cause):** Render PostgreSQL ไม่อนุญาตให้กำหนดชื่อ database user เป็นคำสงวน `postgres` ใน `render.yaml`
+- **วิธีแก้ (Resolution):** ลบบรรทัด `user: postgres` ออกจาก `render.yaml` เพื่อให้ Render สร้างชื่อ user อัตโนมัติและส่งผ่าน `fromDatabase.connectionString` แล้ว push ขึ้น `main`
+- **แนวทางเลี่ยงในครั้งหน้า (Prevention Rule):** ใน `render.yaml` ให้ละ `databases[].user` ไว้ (หรือใช้ชื่อที่ไม่ใช่คำสงวนอย่าง `postgres`, `admin`, `root`)
+
 ## [2026-12-01 06:55] Git push ถูกปฏิเสธเพราะ OAuth Token ไม่มี `workflow` scope
 
 - **จุดที่เกิด (Location):** `git push origin main` (ไฟล์ `.github/workflows/deploy-pages.yml`)
