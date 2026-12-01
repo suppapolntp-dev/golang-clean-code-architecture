@@ -468,10 +468,3 @@
     grid-template-columns: 1fr;
   }
 }
-
-.detail-card--tracing {
-  border-color: var(--brand-violet);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
-  transform: translateY(-2px);
-  transition: all 140ms ease;
-}

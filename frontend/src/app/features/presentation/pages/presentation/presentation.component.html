@@ -83,39 +83,6 @@
           <p class="hero-subtitle">
             {{ currentSlide().summary }}
           </p>
-
-          <div class="simulator-box">
-            <div class="simulator-box__header">
-              <span class="simulator-box__kicker">LIVE FLOW SIMULATOR</span>
-              <div class="simulator-endpoints">
-                <button
-                  type="button"
-                  class="endpoint-pill"
-                  [class.endpoint-pill--active]="selectedEndpoint() === '/api/v1/profile'"
-                  (click)="selectEndpoint('/api/v1/profile')"
-                >
-                  /profile
-                </button>
-                <button
-                  type="button"
-                  class="endpoint-pill"
-                  [class.endpoint-pill--active]="selectedEndpoint() === '/api/v1/'"
-                  (click)="selectEndpoint('/api/v1/')"
-                >
-                  /health
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              class="simulator-run-btn"
-              [disabled]="isTracing()"
-              (click)="runLiveTrace()"
-            >
-              {{ isTracing() ? 'Tracing Layers...' : 'Run Live Request Trace' }}
-            </button>
-          </div>
         </div>
       </section>
 
@@ -128,10 +95,7 @@
 
         <div class="detail-grid">
           @for (item of currentSlide().highlights; track item.tag) {
-            <article
-              class="detail-card"
-              [class.detail-card--tracing]="activeTraceTag() === item.tag"
-            >
+            <article class="detail-card">
               <div class="detail-card__top">
                 <span class="detail-card__tag">{{ item.tag }}</span>
 
@@ -158,23 +122,6 @@
             </article>
           }
         </div>
-
-        @if (traceResult(); as trace) {
-          <div class="trace-terminal" [class.trace-terminal--err]="!trace.ok">
-            <div class="trace-terminal__bar">
-              <span class="trace-terminal__status">
-                {{ trace.status }} {{ trace.ok ? 'OK' : 'ERR' }} · GET {{ trace.endpoint }}
-              </span>
-              <span class="trace-terminal__timing">
-                @if (trace.serverMs) {
-                  Server {{ trace.serverMs }} ms ·
-                }
-                Total {{ trace.totalMs }} ms
-              </span>
-            </div>
-            <pre class="trace-terminal__code">{{ trace.payload }}</pre>
-          </div>
-        }
 
         <footer class="slide-footer">
           <button

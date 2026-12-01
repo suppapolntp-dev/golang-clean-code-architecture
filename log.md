@@ -2,6 +2,24 @@
 
 <!-- LOG_ENTRIES_START -->
 
+## [2026-12-01 07:28] ลบกล่อง Live Flow Simulator ออกจากหน้า Presentation
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| ลบส่วน `LIVE FLOW SIMULATOR` (`/profile`, `/health`, `Run Live Request Trace`) ออกจากหน้า Presentation | ลบ markup, signals, methods และ CSS ของ Live Flow Simulator ใน [presentation.component.html](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/features/presentation/pages/presentation/presentation.component.html), [presentation.component.ts](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/features/presentation/pages/presentation/presentation.component.ts), [presentation.component.scss](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/features/presentation/pages/presentation/presentation.component.scss) แล้ว build + push `main` และ `gh-pages` | ไม่มี | ตามความต้องการของผู้ใช้เพื่อลดความรกของหน้า Presentation | `ng build` ผ่าน (Exit 0) และ push `main` + `gh-pages` สำเร็จ |
+
+## [2026-12-01 07:23] ชี้แจงการทำงานของ Tunnel vs Cloud Hosting (Render)
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| ถามว่าต้องเปิดเครื่องตลอดไหมสำหรับ Tunnel หรือ GitHub เปิดให้ | อธิบายว่า GitHub ไม่รัน Backend ให้; Tunnel ต้องเปิดเครื่อง+Docker+cloudflared เอง ส่วนถ้าจะให้รัน 24 ชม. ต้องกด Deploy [render.yaml](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/render.yaml) บน Render.com | ไม่มี | ตอบคำถามชี้แจงสถาปัตยกรรม (Read-only) | `N/A (Read-only)` |
+
+## [2026-12-01 07:22] ยืนยันการทำงานจริงของ GitHub Pages + Cloudflare Tunnel Login API
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| แจ้งว่ายังเข้าไม่ได้ | ตรวจสอบสถานะ `task-137` (`cloudflared` RUNNING), ยิงทดสอบ `POST /api/v1/login` ผ่าน Tunnel และตรวจ bundle บน GitHub Pages | ไม่มี | ยืนยันว่าทั้ง Tunnel และ GitHub Pages อัปเดตเป็นเวอร์ชันล่าสุดแล้ว (ฝั่งผู้ใช้ต้อง Hard Refresh `Ctrl+Shift+R`) | `POST https://qld-ping-bold-decorating.trycloudflare.com/api/v1/login` คืน `200 OK` และ GitHub Pages เสิร์ฟ `main-KQFOEYT7.js` (`200 OK`) |
+
 ## [2026-12-01 07:19] เปิด Cloudflare Quick Tunnel และเชื่อม Frontend GitHub Pages เข้า Backend จริง
 
 | คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |

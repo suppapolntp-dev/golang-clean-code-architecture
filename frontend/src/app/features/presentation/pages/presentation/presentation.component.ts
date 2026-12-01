@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { HttpClient, HttpResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { APP_CONFIG } from '../../../../core/config/app.config.token';
@@ -270,26 +270,6 @@ export class PresentationComponent implements OnInit {
   } | null>(null);
   readonly jwtRemaining = signal<string>('—');
 
-  // Live Flow Simulator
-  readonly selectedEndpoint = signal<'/api/v1/profile' | '/api/v1/'>('/api/v1/profile');
-  readonly isTracing = signal<boolean>(false);
-  readonly activeTraceTag = signal<string | null>(null);
-  readonly traceResult = signal<{
-    ok: boolean;
-    status: number;
-    endpoint: string;
-    serverMs: string | null;
-    totalMs: number;
-    payload: string;
-  } | null>(null);
-
-  private readonly layerTraceOrder = [
-    '03 · interface/',
-    '02 · usecases/',
-    '01 · domain/',
-    '04 · infrastructure/',
-  ];
-
   ngOnInit(): void {
     this.checkHealth();
     this.updateJwtCountdown();
@@ -307,57 +287,6 @@ export class PresentationComponent implements OnInit {
         error: () =>
           this.health.set({ status: 'offline', database: 'disconnected', db_latency_ms: null }),
       });
-  }
-
-  selectEndpoint(endpoint: '/api/v1/profile' | '/api/v1/'): void {
-    this.selectedEndpoint.set(endpoint);
-  }
-
-  runLiveTrace(): void {
-    if (this.isTracing()) return;
-    const endpoint = this.selectedEndpoint();
-    this.isTracing.set(true);
-    this.traceResult.set(null);
-
-    const start = performance.now();
-    this.animateLayerSequence();
-
-    this.http
-      .get<unknown>(`${this.appConfig.apiBaseUrl}${endpoint}`, { observe: 'response' })
-      .subscribe({
-        next: (res: HttpResponse<unknown>) => {
-          const totalMs = Math.round((performance.now() - start) * 10) / 10;
-          const serverMs = res.headers.get('X-Response-Time-Ms');
-          this.traceResult.set({
-            ok: true,
-            status: res.status,
-            endpoint,
-            serverMs,
-            totalMs,
-            payload: JSON.stringify(res.body, null, 2),
-          });
-          this.isTracing.set(false);
-        },
-        error: (err) => {
-          const totalMs = Math.round((performance.now() - start) * 10) / 10;
-          this.traceResult.set({
-            ok: false,
-            status: err.status ?? 0,
-            endpoint,
-            serverMs: null,
-            totalMs,
-            payload: JSON.stringify(err.error ?? { message: 'Request failed' }, null, 2),
-          });
-          this.isTracing.set(false);
-        },
-      });
-  }
-
-  private animateLayerSequence(): void {
-    this.layerTraceOrder.forEach((tag, idx) => {
-      setTimeout(() => this.activeTraceTag.set(tag), idx * 140);
-    });
-    setTimeout(() => this.activeTraceTag.set(null), this.layerTraceOrder.length * 140 + 450);
   }
 
   private updateJwtCountdown(): void {
