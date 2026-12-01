@@ -2,6 +2,18 @@
 
 <!-- LOG_ENTRIES_START -->
 
+## [2026-12-01 07:32] Commit และ Push README.md ขึ้น branch main
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| "push เลย" | อัปเดต [log.md](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/log.md) และ commit + push [README.md](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/README.md) กับ [log.md](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/log.md) ขึ้น `origin/main` | ไม่มี | เผยแพร่สรุปสถาปัตยกรรมหน้า Presentation 1–5 บนหน้าแรกของ GitHub Repository | `git push origin main` สำเร็จ |
+
+## [2026-12-01 07:31] อัปเดต README.md เพิ่มสรุปสถาปัตยกรรมจากหน้า Presentation 1–5
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| แก้ `README.md` ตามหน้า Presentation เผื่อผู้อ่านไม่เข้าเว็บ | เพิ่มหมวด **4. สถาปัตยกรรมระบบ (สรุปจากหน้า Presentation 1–5)** ใน [README.md](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/README.md) โดยถอดเนื้อหาจาก `SLIDES` ใน [presentation.component.ts](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/features/presentation/pages/presentation/presentation.component.ts) ครบทั้ง 5 หน้า | ไม่มี | ให้ผู้อ่านบน GitHub เข้าใจโครงสร้าง Clean Architecture, การพอร์ตจาก Go, Request Lifecycle, DB Schema/JWT และ Testing/Docker ได้ทันทีโดยไม่ต้องเปิดเว็บ | ตรวจทานเนื้อหาเทียบกับ `SLIDES` ใน `presentation.component.ts` ครบทั้ง 5 หน้า (งานเอกสาร ไม่กระทบโค้ด) |
+
 ## [2026-12-01 07:28] ลบกล่อง Live Flow Simulator ออกจากหน้า Presentation
 
 | คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
