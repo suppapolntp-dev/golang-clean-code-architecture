@@ -2,6 +2,24 @@
 
 <!-- LOG_ENTRIES_START -->
 
+## [2026-12-01 07:19] เปิด Cloudflare Quick Tunnel และเชื่อม Frontend GitHub Pages เข้า Backend จริง
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| รัน Backend + Tunnel ให้ใช้งานจริงบน GitHub Pages ทันที | 1. เพิ่ม `https://suppapolntp-dev.github.io` ใน `CORS_ORIGINS` ของ [docker-compose.yml](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/docker-compose.yml) และ rebuild `backend`<br>2. ติดตั้ง `cloudflared` และเปิด Tunnel `https://qld-ping-bold-decorating.trycloudflare.com` -> `http://localhost:8000`<br>3. อัปเดต [app.config.token.ts](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/core/config/app.config.token.ts) ชี้ไปที่ Tunnel URL แล้ว build + push `main` และ `gh-pages` | แตะ Docker Compose (`CORS_ORIGINS`) | ใช้งานได้จริงทันทีโดยไม่ต้องสมัครโฮสต์ภายนอก แต่ Backend จะออนไลน์เฉพาะตอนเปิดเครื่อง + Docker + Tunnel อยู่ | Tunnel `/api/v1/` ตอบ `200 OK` (`database: connected`, `3.83ms`), `ng build` และ `git push` `main` + `gh-pages` ผ่าน |
+
+## [2026-12-01 07:13] เสนอทางเลือกเปิดใช้งาน Backend จริง (Render.com vs Cloudflare Quick Tunnel)
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| "ทำให้ได้ไหม" (พิมพ์ลืมเปลี่ยนภาษา `me,shwfhws,`) | ชี้แจงข้อจำกัดการล็อกอิน Render แทนผู้ใช้ และเสนอ 2 ทางเลือก (สมัคร/กด Apply บน Render.com เอง vs ให้รัน Docker + Cloudflare Quick Tunnel บนเครื่องทันที) | ไม่มี | ตอบคำถาม/เสนอทางเลือก (Read-only) | `N/A (Read-only)` |
+
+## [2026-12-01 07:11] ตรวจพบ `404 Not Found` จาก Render URL (ยังไม่ได้ Deploy หรือ URL ไม่ตรง)
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| แจ้ง Error CORS + 404 ตอนกด Login บน GitHub Pages | ทดสอบยิง `https://khaojai-clean-arch-api.onrender.com/api/v1/` พบว่าตอบ `404 Not Found` จึงแจ้งให้ผู้ใช้ Deploy Blueprint บน Render หรือส่ง URL จริงที่ Render สร้างให้มาอัปเดต | ไม่มี | วิเคราะห์สาเหตุจากหน้างาน (Read-only) | `Invoke-WebRequest` คืน `(404) Not Found` |
+
 ## [2026-12-01 07:06] ตั้งค่า Backend CORS/Render Blueprint และ Frontend `APP_CONFIG` สำหรับ Production
 
 | คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
