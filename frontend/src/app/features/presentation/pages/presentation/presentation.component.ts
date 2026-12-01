@@ -11,6 +11,7 @@ import {
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { APP_CONFIG } from '../../../../core/config/app.config.token';
 
 interface SlideHighlight {
   tag: string;
@@ -252,6 +253,7 @@ const SLIDES: PresentationSlide[] = [
 })
 export class PresentationComponent implements OnInit {
   readonly authService = inject(AuthService);
+  private readonly appConfig = inject(APP_CONFIG);
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
@@ -297,7 +299,9 @@ export class PresentationComponent implements OnInit {
 
   checkHealth(): void {
     this.http
-      .get<{ data: { status: string; database: string; db_latency_ms: number | null } }>('/api/v1/')
+      .get<{ data: { status: string; database: string; db_latency_ms: number | null } }>(
+        `${this.appConfig.apiBaseUrl}/api/v1/`,
+      )
       .subscribe({
         next: (res) => this.health.set(res.data),
         error: () =>
@@ -319,7 +323,7 @@ export class PresentationComponent implements OnInit {
     this.animateLayerSequence();
 
     this.http
-      .get<unknown>(endpoint, { observe: 'response' })
+      .get<unknown>(`${this.appConfig.apiBaseUrl}${endpoint}`, { observe: 'response' })
       .subscribe({
         next: (res: HttpResponse<unknown>) => {
           const totalMs = Math.round((performance.now() - start) * 10) / 10;

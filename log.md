@@ -2,6 +2,18 @@
 
 <!-- LOG_ENTRIES_START -->
 
+## [2026-12-01 07:06] ตั้งค่า Backend CORS/Render Blueprint และ Frontend `APP_CONFIG` สำหรับ Production
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| ต้องการโชว์ Backend จริงคู่กับหน้าเว็บ GitHub Pages | 1. แก้ [settings.py](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/backend/src/config/settings.py) เพิ่ม `https://suppapolntp-dev.github.io` ใน `CORS_ORIGINS` และเพิ่ม `field_validator` แปลง `postgres://`/`postgresql://` เป็น `postgresql+asyncpg://`<br>2. แก้ [Dockerfile](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/backend/Dockerfile) ให้ใช้ `${PORT:-8000}`<br>3. สร้าง [render.yaml](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/render.yaml) (Web Service Docker + PostgreSQL Free)<br>4. สร้าง [app.config.token.ts](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/core/config/app.config.token.ts) (`APP_CONFIG` InjectionToken) และเชื่อมใน [auth.service.ts](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/core/services/auth.service.ts) กับ [presentation.component.ts](file:///d:/DevProject/Project/khaojai-clean-arch-fastapi/frontend/src/app/features/presentation/pages/presentation/presentation.component.ts) | แตะ Backend (`settings.py`, `Dockerfile`, `render.yaml`) | ใช้ Render Blueprint ฟรี + GitHub Pages ฟรี โดยใช้ `APP_CONFIG` ตรวจ hostname อัตโนมัติ (GitHub Pages ชี้ไป `https://khaojai-clean-arch-api.onrender.com`, Localhost/Docker ยังใช้ `/api/v1` เดิม) | `pytest` ผ่าน 2/2, `npx ng build --configuration production --base-href /golang-clean-code-architecture/` ผ่าน (Exit 0), และ push `main` + `gh-pages` สำเร็จ |
+
+## [2026-12-01 07:03] อธิบายสาเหตุ `405 Method Not Allowed` บน GitHub Pages
+
+| คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |
+| :--- | :--- | :--- | :--- | :--- |
+| ถามสาเหตุ `POST https://suppapolntp-dev.github.io/api/v1/login 405 (Method Not Allowed)` | อธิบายว่า GitHub Pages เป็น Static Host ไม่รับ `POST` และไม่มี FastAPI Backend รันอยู่ พร้อมเสนอ 2 ทางเลือก (เปิด Preview Presentation หรือโฮสต์ Backend แยก) | ไม่มี | ตอบคำถามวิเคราะห์ปัญหา (Read-only) | `N/A (Read-only)` |
+
 ## [2026-12-01 06:58] ลบโฟลเดอร์ `src/` เก่าและอัปเดต `README.md`
 
 | คำสั่ง / สิ่งที่ถาม (Request) | สิ่งที่ทำ / ไฟล์ที่แก้ (Done & Files) | แตะ Backend / DB ไหม | เหตุผล / Trade-off | ผลตรวจ (Build / Test / Zero-Hardcode) |

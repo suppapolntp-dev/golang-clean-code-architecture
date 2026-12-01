@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import { APP_CONFIG } from '../config/app.config.token';
 import {
   ApiResponse,
   LoginRequest,
@@ -20,7 +21,8 @@ const USER_KEY = 'khaojai_user';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly apiBase = '/api/v1';
+  private readonly appConfig = inject(APP_CONFIG);
+  private readonly apiBase = `${this.appConfig.apiBaseUrl}/api/v1`;
 
   private readonly accessTokenSignal = signal<string | null>(
     this.readStorage(ACCESS_TOKEN_KEY),

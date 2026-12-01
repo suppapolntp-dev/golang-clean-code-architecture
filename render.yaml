@@ -1,0 +1,25 @@
+databases:
+  - name: khaojai-db
+    plan: free
+    databaseName: khaojai_db
+    user: postgres
+
+services:
+  - type: web
+    name: khaojai-clean-arch-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: khaojai-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: '["https://suppapolntp-dev.github.io","http://localhost:4200","http://localhost:80"]'
